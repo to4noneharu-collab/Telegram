@@ -151,6 +151,9 @@ jobs:
       - name: Pikmi tagger (Java part)
         run: python3 .github/scripts/pikmi_tagall.py
 
+      - name: Pikmi per-account theme
+        run: python3 .github/scripts/pikmi_theme.py
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
