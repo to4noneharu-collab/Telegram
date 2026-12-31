@@ -629,14 +629,14 @@ public class PikmiMafiaEngine {
 
     private void registerOne(int account, String botUsername, String startParam, MessageObject regMsg) {
         MessagesController mc = MessagesController.getInstance(account);
-        TLRPC.TL_contacts_resolveUsername req = new TLRPC.TL_contacts_resolveUsername();
+        TLMethod_contacts_resolveUsername req = new TLMethod_contacts_resolveUsername();
         req.username = botUsername;
         ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> {
-            if (!(response instanceof TLRPC.TL_contacts_resolvedPeer)) {
+            if (!(response instanceof TLGen_contacts_ResolvedPeer)) {
                 log("⚠️ resolve @" + botUsername + " acc" + (account + 1));
                 return;
             }
-            TLRPC.TL_contacts_resolvedPeer res = (TLRPC.TL_contacts_resolvedPeer) response;
+            TLGen_contacts_ResolvedPeer res = (TLGen_contacts_ResolvedPeer) response;
             mc.putUsers(res.users, false);
             mc.putChats(res.chats, false);
             if (res.peer == null || res.peer.user_id == 0) return;
@@ -644,7 +644,7 @@ public class PikmiMafiaEngine {
             if (bot == null) return;
             try {
                 if (!TextUtils.isEmpty(startParam)) {
-                    TLRPC.TL_messages_startBot start = new TLRPC.TL_messages_startBot();
+                    TLMethod_messages_startBot start = new TLMethod_messages_startBot();
                     start.bot = mc.getInputUser(bot);
                     start.peer = mc.getInputPeer(bot.id);
                     start.start_param = startParam;
@@ -745,20 +745,20 @@ public class PikmiMafiaEngine {
 
     private void voteOne(int account, String botUsername, String nick) {
         MessagesController mc = MessagesController.getInstance(account);
-        TLRPC.TL_contacts_resolveUsername req = new TLRPC.TL_contacts_resolveUsername();
+        TLMethod_contacts_resolveUsername req = new TLMethod_contacts_resolveUsername();
         req.username = botUsername;
         ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> {
-            if (!(response instanceof TLRPC.TL_contacts_resolvedPeer)) return;
-            TLRPC.TL_contacts_resolvedPeer res = (TLRPC.TL_contacts_resolvedPeer) response;
+            if (!(response instanceof TLGen_contacts_ResolvedPeer)) return;
+            TLGen_contacts_ResolvedPeer res = (TLGen_contacts_ResolvedPeer) response;
             mc.putUsers(res.users, false);
             long botId = res.peer.user_id;
-            TLRPC.TL_messages_getHistory hist = new TLRPC.TL_messages_getHistory();
+            TLMethod_messages_getHistory hist = new TLMethod_messages_getHistory();
             hist.peer = mc.getInputPeer(botId);
             hist.limit = 12;
             ConnectionsManager.getInstance(account).sendRequest(hist, (r2, e2) -> {
-                if (!(r2 instanceof TLRPC.messages_Messages)) return;
+                if (!(r2 instanceof TLGen_messages_Messages)) return;
                 String want = PikmiMafia.normText(nick);
-                for (TLRPC.Message m : ((TLRPC.messages_Messages) r2).messages) {
+                for (TLRPC.Message m : ((TLGen_messages_Messages) r2).messages) {
                     if (!hasInline(m)) continue;
                     final boolean[] found = {false};
                     forEachButton(m, b -> {
@@ -929,7 +929,7 @@ public class PikmiMafiaEngine {
     private void pressCb(int account, long dialogId, int msgId, byte[] data) {
         if (data == null) return;
         try {
-            TLRPC.TL_messages_getBotCallbackAnswer req = new TLRPC.TL_messages_getBotCallbackAnswer();
+            TLMethod_messages_getBotCallbackAnswer req = new TLMethod_messages_getBotCallbackAnswer();
             req.peer = MessagesController.getInstance(account).getInputPeer(dialogId);
             req.msg_id = msgId;
             req.data = data;
