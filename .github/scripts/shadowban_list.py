@@ -58,7 +58,7 @@ if "showList" not in sb:
             long id = ids.get(i);
             String name = null;
             try {
-                org.telegram.tgnet.TLRPC.User user = fragment.getMessagesController().getUser(id);
+                org.telegram.tlgen.TLGen_User user = fragment.getMessagesController().getUser(id);
                 if (user != null) {
                     name = UserObject.getUserName(user);
                 }

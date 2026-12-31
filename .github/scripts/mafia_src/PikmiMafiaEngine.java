@@ -5,6 +5,7 @@ import android.os.Looper;
 import android.text.TextUtils;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.tgnet.tl.TL_keyboard;
 import java.util.ArrayList;
 import java.util.Locale;
@@ -264,7 +265,7 @@ public class PikmiMafiaEngine {
         // Участвует ли ЭТОТ аккаунт (не selectedAccount — иначе в solo сообщения с других акков отбрасывались)
         if (!PikmiMafia.participatingAccounts(account).contains(account)) return;
 
-        TLRPC.User sender = null;
+        TLGen_User sender = null;
         boolean fromBot = false;
         try {
             if (msg.from_id != null && msg.from_id.user_id != 0) {
@@ -346,7 +347,7 @@ public class PikmiMafiaEngine {
         }
     }
 
-    private void handleDm(int account, MessageObject mo, String text, String norm, TLRPC.Message msg, TLRPC.User bot) {
+    private void handleDm(int account, MessageObject mo, String text, String norm, TLRPC.Message msg, TLGen_User bot) {
         parseRole(account, text);
         AccStat st = stat(account);
         if (PikmiMafia.hit(PikmiMafia.getDeadTrigger(), norm)) {
@@ -400,7 +401,7 @@ public class PikmiMafiaEngine {
 
     private String name(int account) {
         try {
-            TLRPC.User u = UserConfig.getInstance(account).getCurrentUser();
+            TLGen_User u = UserConfig.getInstance(account).getCurrentUser();
             if (u != null) return UserObject.getFirstName(u);
         } catch (Throwable ignore) {}
         return "acc" + (account + 1);
@@ -639,7 +640,7 @@ public class PikmiMafiaEngine {
             mc.putUsers(res.users, false);
             mc.putChats(res.chats, false);
             if (res.peer == null || res.peer.user_id == 0) return;
-            TLRPC.User bot = mc.getUser(res.peer.user_id);
+            TLGen_User bot = mc.getUser(res.peer.user_id);
             if (bot == null) return;
             try {
                 if (!TextUtils.isEmpty(startParam)) {
@@ -779,7 +780,7 @@ public class PikmiMafiaEngine {
     }
 
 
-    private void tryKill(int account, MessageObject mo, TLRPC.User bot) {
+    private void tryKill(int account, MessageObject mo, TLGen_User bot) {
         AccStat st = stat(account);
         if (st.dead || st.killed) return;
         String role = accRoles.get(account);
@@ -806,7 +807,7 @@ public class PikmiMafiaEngine {
     }
 
 
-    private void tryPress(int account, MessageObject mo, TLRPC.User bot, String buttonName) {
+    private void tryPress(int account, MessageObject mo, TLGen_User bot, String buttonName) {
         String want = PikmiMafia.normText(buttonName);
         if (want.isEmpty() || mo == null || mo.messageOwner == null) return;
         if (!once("p:" + account + ":" + mo.getId() + ":" + want)) return;
@@ -822,7 +823,7 @@ public class PikmiMafiaEngine {
     }
 
 
-    private void tryChemist(int account, MessageObject mo, TLRPC.User bot) {
+    private void tryChemist(int account, MessageObject mo, TLGen_User bot) {
         if (bot == null || mo == null || mo.messageOwner == null) return;
         if (!once("chem:" + account + ":" + mo.getId())) return;
         String role = accRoles.get(account);

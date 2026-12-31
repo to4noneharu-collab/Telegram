@@ -234,6 +234,7 @@ import android.view.View;
 import org.telegram.messenger.ShadowBan;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 
@@ -259,7 +260,7 @@ public class PikmiShadowBanPage extends PikmiPage {
             final long id = ids.get(i);
             String name = null;
             try {
-                TLRPC.User user = getMessagesController().getUser(id);
+                TLGen_User user = getMessagesController().getUser(id);
                 if (user != null) {
                     name = UserObject.getUserName(user);
                 }

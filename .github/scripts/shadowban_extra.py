@@ -81,7 +81,7 @@ rh = sub(rh, r"if \(fromId != l\) \{", "if (fromId != l && !" + BAN + ".isBanned
 rh = sub(rh, r"if \(fromId != userId\) \{", "if (fromId != userId && !" + BAN + ".isBanned(userId)) {", "header: participant id")
 rh = sub(
     rh,
-    r"(for \(TLRPC\.User u : list\.users\) \{\s*if \(message\.messageOwner\.from_id != null && u\.id != message\.messageOwner\.from_id\.user_id)\) \{",
+    r"(for \((?:TLRPC\.User|TLGen_User) u : list\.users\) \{\s*if \(message\.messageOwner\.from_id != null && u\.id != message\.messageOwner\.from_id\.user_id)\) \{",
     lambda m: m.group(1) + " && !" + BAN + ".isBanned(u.id)) {",
     "header: реакции пользователей",
 )
@@ -134,15 +134,15 @@ method = '''public MessageObject replyMessageObject;
         return false;
     }
 
-    public static void shadowSanitizeReactions(TLRPC.MessageReactions reactions, long dialogId) {
+    public static void shadowSanitizeReactions(TLGen_MessageReactions reactions, long dialogId) {
         if (reactions == null || org.telegram.messenger.ShadowBan.count() == 0) {
             return;
         }
-        java.util.List<TLRPC.MessagePeerReaction> recent = reactions.recent_reactions;
+        java.util.List<TLGen_MessagePeerReaction> recent = reactions.recent_reactions;
         java.util.List<TLRPC.ReactionCount> results = reactions.results;
         if (recent != null && results != null) {
             for (int i = recent.size() - 1; i >= 0; i--) {
-                TLRPC.MessagePeerReaction pr = recent.get(i);
+                TLGen_MessagePeerReaction pr = recent.get(i);
                 if (!org.telegram.messenger.ShadowBan.isBanned(MessageObject.getPeerId(pr.peer_id))) {
                     continue;
                 }

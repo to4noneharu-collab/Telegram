@@ -30,6 +30,7 @@ import android.text.TextUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -620,6 +621,7 @@ import org.telegram.messenger.PikmiAI;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
@@ -1144,7 +1146,7 @@ public class PikmiAISettingsActivity extends BaseFragment {
                         cell.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText2));
                     } else if (position >= usersStartRow && position < usersEndRow) {
                         long uid = userList.get(position - usersStartRow);
-                        TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(uid);
+                        TLGen_User user = MessagesController.getInstance(currentAccount).getUser(uid);
                         String name = user != null ? UserObject.getUserName(user) : ("ID " + uid);
                         cell.setTextAndValue(name, String.valueOf(uid), true);
                     }

@@ -173,7 +173,7 @@ public class PikmiMafia {
             int a = list.get(i);
             String name = "acc" + (a + 1);
             try {
-                org.telegram.tgnet.TLRPC.User u = UserConfig.getInstance(a).getCurrentUser();
+                org.telegram.tlgen.TLGen_User u = UserConfig.getInstance(a).getCurrentUser();
                 if (u != null) {
                     name = UserObject.getFirstName(u);
                     if (u.username != null && u.username.length() > 0) name += " (@" + u.username + ")";

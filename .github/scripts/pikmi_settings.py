@@ -283,6 +283,7 @@ import org.telegram.messenger.PikmiNotify;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
@@ -332,7 +333,7 @@ public class PikmiSettingsActivity extends BaseFragment {
         rows.add(new Row(TYPE_HEADER, 0, 0, "Уведомления без задержки"));
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
             if (UserConfig.getInstance(a).isClientActivated()) {
-                TLRPC.User user = UserConfig.getInstance(a).getCurrentUser();
+                TLGen_User user = UserConfig.getInstance(a).getCurrentUser();
                 String name = user == null ? "Аккаунт " + (a + 1) : ContactsController.formatName(user.first_name, user.last_name);
                 rows.add(new Row(TYPE_CHECK, ID_ACCOUNT, a, name));
             }

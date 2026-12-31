@@ -8,6 +8,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -32,7 +33,7 @@ public class PikmiTagAll {
         private int index;
         private boolean cancelled;
         private JSONArray messages;
-        private final ArrayList<TLRPC.User> members = new ArrayList<>();
+        private final ArrayList<TLGen_User> members = new ArrayList<>();
         private final HashSet<Long> seen = new HashSet<>();
     }
 
@@ -123,7 +124,7 @@ public class PikmiTagAll {
         toast("Теги: тегнуто " + job.sent + " из " + job.total + (reason == null ? "" : "\n" + reason));
     }
 
-    private static void addMember(Job job, TLRPC.User user) {
+    private static void addMember(Job job, TLGen_User user) {
         if (user == null || user.bot || user.self || user.id == job.userId || UserObject.isDeleted(user) || !job.seen.add(user.id)) {
             return;
         }
@@ -131,17 +132,17 @@ public class PikmiTagAll {
     }
 
     private static void loadGroup(Job job, JSONObject request) {
-        TLRPC.TL_messages_getFullChat req = new TLRPC.TL_messages_getFullChat();
+        TLMethod_messages_getFullChat req = new TLMethod_messages_getFullChat();
         req.chat_id = -job.dialogId;
         ConnectionsManager.getInstance(job.account).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             if (!alive(job)) {
                 return;
             }
-            if (!(response instanceof TLRPC.TL_messages_chatFull)) {
+            if (!(response instanceof TLGen_messages_ChatFull)) {
                 finish(job, "Не получил список участников: " + (error == null ? "" : error.text));
                 return;
             }
-            TLRPC.TL_messages_chatFull full = (TLRPC.TL_messages_chatFull) response;
+            TLGen_messages_ChatFull full = (TLGen_messages_ChatFull) response;
             MessagesController.getInstance(job.account).putUsers(full.users, false);
             if (full.full_chat.participants != null) {
                 for (TLRPC.ChatParticipant participant : full.full_chat.participants.participants) {
@@ -153,20 +154,20 @@ public class PikmiTagAll {
     }
 
     private static void loadSupergroup(Job job, JSONObject request, int offset) {
-        TLRPC.TL_channels_getParticipants req = new TLRPC.TL_channels_getParticipants();
+        TLMethod_channels_getParticipants req = new TLMethod_channels_getParticipants();
         req.channel = MessagesController.getInstance(job.account).getInputChannel(-job.dialogId);
-        req.filter = new TLRPC.TL_channelParticipantsRecent();
+        req.filter = new TLGen_ChannelParticipantsFilter_channelParticipantsRecent();
         req.offset = offset;
         req.limit = PAGE;
         ConnectionsManager.getInstance(job.account).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             if (!alive(job)) {
                 return;
             }
-            if (!(response instanceof TLRPC.TL_channels_channelParticipants)) {
+            if (!(response instanceof TLGen_channels_ChannelParticipants_channelParticipants)) {
                 finish(job, "Не получил список участников: " + (error == null ? "" : error.text));
                 return;
             }
-            TLRPC.TL_channels_channelParticipants result = (TLRPC.TL_channels_channelParticipants) response;
+            TLGen_channels_ChannelParticipants_channelParticipants result = (TLGen_channels_ChannelParticipants_channelParticipants) response;
             MessagesController.getInstance(job.account).putUsers(result.users, false);
             for (TLRPC.ChannelParticipant participant : result.participants) {
                 long id = MessageObject.getPeerId(participant.peer);
@@ -190,7 +191,7 @@ public class PikmiTagAll {
         }
         try {
             JSONArray members = new JSONArray();
-            for (TLRPC.User user : job.members) {
+            for (TLGen_User user : job.members) {
                 String username = UserObject.getPublicUsername(user);
                 String name = ((user.first_name == null ? "" : user.first_name) + " " + (user.last_name == null ? "" : user.last_name)).trim();
                 members.put(new JSONObject().put("username", username == null ? "" : username).put("name", name));
@@ -239,7 +240,7 @@ public class PikmiTagAll {
                 req.flags |= 8;
             }
             if (job.threadId > 1) { // тема форума
-                TLRPC.TL_inputReplyToMessage reply = new TLRPC.TL_inputReplyToMessage();
+                TLGen_InputReplyTo_inputReplyToMessage reply = new TLGen_InputReplyTo_inputReplyToMessage();
                 reply.reply_to_msg_id = job.threadId;
                 reply.top_msg_id = job.threadId;
                 reply.flags |= 1;
@@ -254,10 +255,10 @@ public class PikmiTagAll {
         ConnectionsManager connections = ConnectionsManager.getInstance(job.account);
         connections.resumeNetworkMaybe();
         connections.sendRequest(req, (response, error) -> {
-            if (response instanceof TLRPC.TL_updateShortSentMessage) {
+            if (response instanceof TLGen_Updates_updateShortSentMessage) {
                 MessagesController.getInstance(job.account).getDifference();
-            } else if (response instanceof TLRPC.Updates) {
-                MessagesController.getInstance(job.account).processUpdates((TLRPC.Updates) response, false);
+            } else if (response instanceof TLGen_Updates) {
+                MessagesController.getInstance(job.account).processUpdates((TLGen_Updates) response, false);
             }
             AndroidUtilities.runOnUIThread(() -> {
                 if (error != null) {
