@@ -504,6 +504,14 @@ def main():
     (J / "messenger/PikmiFullscreen.java").write_text(FULLSCREEN, encoding="utf-8")
     (J / "ui/PikmiSettingsActivity.java").write_text(SETTINGS, encoding="utf-8")
 
+    # --- кружки с формами и двумя камерами ---
+    # Официально они включаются серверным флагом round_video_effects_enabled, а сторонним сборкам
+    # он не приходит. Включаем всегда; в секретных чатах, как и в оригинале, остаётся обычный круг.
+    patch(J / "ui/Components/InstantCameraView2.java",
+          "plainRound = secretChat || !MessagesController.getInstance(currentAccount).config.roundVideoEffectsEnabled.get();",
+          "plainRound = secretChat; // Pikmi: формы кружков включены всегда",
+          marker="Pikmi: формы кружков")
+
     # ---------- соединения выбранных аккаунтов не засыпают ----------
     cm = J / "tgnet/ConnectionsManager.java"
     patch(cm,
